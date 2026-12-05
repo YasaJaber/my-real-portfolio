@@ -24,6 +24,7 @@ import {
 } from "@/lib/portfolio-chat";
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
+const CHAT_HINT_KEY = "portfolio_chat_hint_dismissed";
 const portfolioSectionIds = new Set([
   "home",
   "about",
@@ -55,8 +56,14 @@ export function Chatbot() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [streamedText, setStreamedText] = useState("");
-  const [failure, setFailure] = useState<"busy" | "error" | null>(null);
-  const [hasInteracted, setHasInteracted] = useState(false);
+  const [failure, setFailure] = useState(false);
+  const [hintExpired, setHintExpired] = useState(() => {
+    try {
+      return window.sessionStorage.getItem(CHAT_HINT_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
   const [activeHint, setActiveHint] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -84,14 +91,34 @@ export function Chatbot() {
   }, [isOpen]);
 
   useEffect(() => {
-    if (isOpen) return;
-
-    const intervalId = window.setInterval(() => {
-      setActiveHint((current) => (current + 1) % triggerHints.length);
-    }, 2600);
-
-    return () => window.clearInterval(intervalId);
-  }, [isOpen, triggerHints.length]);
+    if (hintExpired) return;
+    const desktop = window.matchMedia("(min-width: 768px)");
+    let timer: number | undefined;
+    let rotation: number | undefined;
+    const update = () => {
+      window.clearTimeout(timer);
+      window.clearInterval(rotation);
+      if (!desktop.matches) return;
+      rotation = window.setInterval(() => {
+        setActiveHint((current) => (current + 1) % triggerHints.length);
+      }, 2600);
+      timer = window.setTimeout(() => {
+        setHintExpired(true);
+        try {
+          window.sessionStorage.setItem(CHAT_HINT_KEY, "1");
+        } catch {
+          // The tooltip still expires when session storage is unavailable.
+        }
+      }, 6000);
+    };
+    update();
+    desktop.addEventListener("change", update);
+    return () => {
+      desktop.removeEventListener("change", update);
+      window.clearTimeout(timer);
+      window.clearInterval(rotation);
+    };
+  }, [hintExpired, triggerHints.length]);
 
 
   const requestReply = async (conversation: ChatMessage[]) => {
@@ -99,7 +126,7 @@ export function Chatbot() {
     const controller = new AbortController();
     activeRequest.current = controller;
     followMessages.current = true;
-    setFailure(null);
+    setFailure(false);
     setStreamedText("");
     setIsLoading(true);
 
@@ -119,8 +146,9 @@ export function Chatbot() {
       });
 
       if (!res.ok) {
-        if (activeRequest.current === controller) setFailure(res.status === 429 ? "busy" : "error");
-        return;
+        const body = await res.json().catch(() => null);
+        const detail = typeof body?.error === "string" ? `: ${body.error}` : "";
+        throw new Error(`Chat request failed (HTTP ${res.status})${detail}`);
       }
       if (!res.body) throw new Error("Empty chat stream");
       let result: ChatReply | undefined;
@@ -159,8 +187,11 @@ export function Chatbot() {
         content: completed.reply,
         result: completed,
       }]);
-    } catch {
-      if (activeRequest.current === controller) setFailure("error");
+    } catch (error) {
+      if (activeRequest.current === controller && !controller.signal.aborted) {
+        console.error("Portfolio assistant request failed:", error);
+        setFailure(true);
+      }
     } finally {
       if (activeRequest.current === controller) {
         activeRequest.current = null;
@@ -177,7 +208,6 @@ export function Chatbot() {
       role: "user",
       content: text.trim(),
     }];
-    setHasInteracted(true);
     setMessages(conversation);
     setInput("");
     void requestReply(conversation);
@@ -188,7 +218,7 @@ export function Chatbot() {
     activeRequest.current = null;
     memory.current = "";
     setStreamedText("");
-    setFailure(null);
+    setFailure(false);
     setMessages([]);
     setInput("");
     setIsLoading(false);
@@ -266,17 +296,19 @@ export function Chatbot() {
             className="chatbot-trigger-wrap"
           >
             <AnimatePresence mode="wait">
-              <motion.div
-                key={triggerHints[activeHint]}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 8 }}
-                transition={{ duration: 0.28, ease: easeOut }}
-                className="chatbot-trigger-hint"
-              >
-                <span className="chatbot-trigger-hint-dot" aria-hidden />
-                <span>{triggerHints[activeHint]}</span>
-              </motion.div>
+              {!hintExpired && (
+                <motion.div
+                  key={triggerHints[activeHint]}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 8 }}
+                  transition={{ duration: 0.28, ease: easeOut }}
+                  className="chatbot-trigger-hint"
+                >
+                  <span className="chatbot-trigger-hint-dot" aria-hidden />
+                  <span>{triggerHints[activeHint]}</span>
+                </motion.div>
+              )}
             </AnimatePresence>
 
             <motion.button
@@ -295,7 +327,7 @@ export function Chatbot() {
                 <span className="chatbot-trigger-status-dot" />
               </span>
 
-              {!hasInteracted && (
+              {!hintExpired && (
                 <motion.span
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
@@ -533,7 +565,7 @@ export function Chatbot() {
                 <div className="chatbot-msg-row chatbot-msg-bot">
                   <div className="chatbot-msg-avatar chatbot-msg-avatar-bot"><BotIcon size={12} /></div>
                   <div className="chatbot-bubble chatbot-bubble-bot">
-                    <p role="status">{t.chatbot.failure[failure][locale]}</p>
+                    <p role="status">{t.chatbot.failure[locale]}</p>
                     <button type="button" className="chatbot-action mt-2" onClick={() => void requestReply(messages)}>
                       <RotateCcw size={14} aria-hidden />
                       {t.chatbot.retry[locale]}

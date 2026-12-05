@@ -79,7 +79,7 @@ export function About() {
       <section id="about" className="section-wrapper overflow-hidden">
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16 lg:gap-24">
         {/* Left: bio text */}
-        <div className="order-2 flex flex-col md:order-1">
+        <div className="about-chat-clearance order-2 flex flex-col md:order-1">
           <Reveal direction="up" distance={14}>
             <span className="font-mono text-xs uppercase tracking-[0.3em] text-white/60">
               {t.about.label[locale]}

@@ -295,7 +295,10 @@ export async function POST(req: NextRequest) {
         }
         if (finishReason !== "STOP") throw new Error("Incomplete Gemini response");
         yield { type: "done", result: completedReply(output, articles, memory, question, locale) };
-      } catch {
+      } catch (error) {
+        if (!req.signal.aborted && !upstreamAbort.signal.aborted) {
+          console.error("Chat API stream error:", error);
+        }
         yield { type: "error" };
       }
     }

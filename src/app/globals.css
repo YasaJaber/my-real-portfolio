@@ -1121,6 +1121,51 @@ html.is-rtl .chatbot-trigger-status {
   left: -0.25rem;
 }
 
+@media (width < 768px) {
+  html {
+    --chat-launcher-inset: env(safe-area-inset-right, 0px);
+  }
+
+  html.is-rtl {
+    --chat-launcher-inset: env(safe-area-inset-left, 0px);
+  }
+
+  .chatbot-trigger-wrap,
+  html.is-rtl .chatbot-trigger-wrap {
+    inset-inline-end: calc(0.5rem + var(--chat-launcher-inset));
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    width: 2.75rem;
+  }
+
+  .chatbot-trigger-hint,
+  .chatbot-trigger-badge,
+  .chatbot-trigger-status {
+    display: none;
+  }
+
+  .chatbot-trigger {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: rgb(15 23 42 / 0.95);
+    box-shadow: inset 0 0 0 1px rgb(192 132 252 / 0.3);
+  }
+
+  .chatbot-trigger-core {
+    scale: 0.66;
+  }
+
+  /* The section already supplies 1rem of edge padding. Reserve the rest for the launcher. */
+  .about-chat-clearance,
+  .contact-chat-clearance {
+    padding-inline-end: calc(2.5rem + var(--chat-launcher-inset));
+  }
+
+  #contact {
+    padding-bottom: calc(9rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* ── Send icon flip in RTL ── */
 html.is-rtl .chatbot-send svg,
 html.is-rtl .btn-primary svg.lucide-send {

@@ -138,7 +138,7 @@ export function Contact() {
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.9, ease: easeOut }}
-        className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:p-8 md:p-12 lg:p-16"
+        className="contact-chat-clearance relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:p-8 md:p-12 lg:p-16"
       >
         {/* Subtle ambient glow inside card */}
         <span

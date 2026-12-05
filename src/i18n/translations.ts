@@ -366,8 +366,8 @@ export const translations = {
     replying: { en: "Writing a reply", ar: "المساعد بيكتب الرد" },
     retry: { en: "Try again", ar: "جرّب تاني" },
     failure: {
-      busy: { en: "The assistant is busy. Wait a moment, then try again.", ar: "المساعد مشغول دلوقتي. استنى لحظة وجرّب تاني." },
-      error: { en: "The reply didn't come through. Try again.", ar: "الرد موصلش. جرّب تاني." },
+      en: "Sorry, I couldn't answer that right now. Ask me about Yasa's work, or email him at the address in the Contact section.",
+      ar: "عذرًا، مقدرتش أرد دلوقتي. اسألني عن شغل ياسا، أو ابعتله إيميل من قسم التواصل.",
     },
     cardKind: {
       project: { en: "Project", ar: "مشروع" },
