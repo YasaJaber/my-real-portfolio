@@ -359,6 +359,33 @@ export const translations = {
 
   // ── Chatbot ──
   chatbot: {
+    open: { en: "Open assistant", ar: "افتح المساعد" },
+    close: { en: "Close chat", ar: "اقفل المحادثة" },
+    newChat: { en: "Start new chat", ar: "ابدأ محادثة جديدة" },
+    send: { en: "Send message", ar: "ابعت الرسالة" },
+    replying: { en: "Writing a reply", ar: "المساعد بيكتب الرد" },
+    retry: { en: "Try again", ar: "جرّب تاني" },
+    failure: {
+      busy: { en: "The assistant is busy. Wait a moment, then try again.", ar: "المساعد مشغول دلوقتي. استنى لحظة وجرّب تاني." },
+      error: { en: "The reply didn't come through. Try again.", ar: "الرد موصلش. جرّب تاني." },
+    },
+    cardKind: {
+      project: { en: "Project", ar: "مشروع" },
+      service: { en: "Service", ar: "خدمة" },
+      article: { en: "Article", ar: "مقال" },
+    },
+    openCard: {
+      project: { en: "View projects", ar: "شوف المشاريع" },
+      service: { en: "View service", ar: "شوف الخدمة" },
+      article: { en: "Read article", ar: "اقرأ المقال" },
+    },
+    previewProject: { en: "Open project", ar: "افتح المشروع" },
+    reviewDraft: { en: "Review draft in contact form", ar: "راجع المسودة في نموذج التواصل" },
+    draftStart: { en: "Help me draft a project inquiry", ar: "ساعدني أجهّز طلب مشروع" },
+    draftLoaded: {
+      en: "Your draft is in the message field. Edit it and add your contact details when you're ready to send.",
+      ar: "المسودة موجودة في خانة الرسالة. راجعها وعدّلها، وضيف بيانات التواصل لما تكون جاهز للإرسال.",
+    },
     triggerHints: {
       en: ["Ask me anything", "Explore Yasa's work", "See projects & skills", "Let's talk"],
       ar: ["اسألني أي حاجة", "اكتشف أعمال يسي", "شوف المشاريع والمهارات", "يلا نتكلم"],

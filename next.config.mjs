@@ -7,6 +7,9 @@ const nextConfig = {
   // Strip the X-Powered-By header to shave a few bytes off every response.
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  outputFileTracingIncludes: {
+    "/api/chat": ["./content/blog/*.mdx"],
+  },
   compiler: {
     // Drop console.* (except error/warn) from the production bundle to save bytes and main-thread time.
     removeConsole:

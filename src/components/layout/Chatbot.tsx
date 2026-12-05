@@ -7,11 +7,21 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, Send, User, Plus } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, Briefcase, FileText, Layers3, Plus, RotateCcw, Send, User, X } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { BotIcon } from "@/components/visuals/BotIcon";
 import { useLanguage } from "@/i18n/LanguageContext";
 import DOMPurify from "dompurify";
+import { queueContactDraft } from "@/lib/contact-draft";
+import {
+  CHAT_MAX_MESSAGE_CHARS,
+  CHAT_RECENT_MESSAGES,
+  CHAT_STREAM_TYPE,
+  type ChatReply,
+  type ChatStreamEvent,
+} from "@/lib/portfolio-chat";
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
 const portfolioSectionIds = new Set([
@@ -28,11 +38,15 @@ interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  timestamp: Date;
+  result?: ChatReply;
 }
+
+const cardIcons = { project: Layers3, service: Briefcase, article: FileText };
 
 export function Chatbot() {
   const { locale, t } = useLanguage();
+  const router = useRouter();
+  const reduceMotion = useReducedMotion();
   const triggerHints = t.chatbot.triggerHints[locale];
   const suggestedQuestions = t.chatbot.suggestedQuestions[locale];
 
@@ -40,21 +54,32 @@ export function Chatbot() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [streamedText, setStreamedText] = useState("");
+  const [failure, setFailure] = useState<"busy" | "error" | null>(null);
   const [hasInteracted, setHasInteracted] = useState(false);
   const [activeHint, setActiveHint] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
+  const followMessages = useRef(true);
+  const activeRequest = useRef<AbortController | null>(null);
+  const memory = useRef("");
 
-  // Scroll to bottom on new message
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isLoading]);
+    if (!followMessages.current) return;
+    messagesEndRef.current?.scrollIntoView({
+      behavior: isLoading || reduceMotion ? "instant" : "smooth",
+      block: "nearest",
+    });
+  }, [failure, isLoading, isOpen, messages, reduceMotion, streamedText]);
+
+  useEffect(() => () => activeRequest.current?.abort(), []);
 
   // Focus input when chat opens
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 300);
+      const timer = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 300);
+      return () => window.clearTimeout(timer);
     }
   }, [isOpen]);
 
@@ -69,71 +94,114 @@ export function Chatbot() {
   }, [isOpen, triggerHints.length]);
 
 
-  const sendMessage = async (text: string) => {
-    if (!text.trim() || isLoading) return;
-    setHasInteracted(true);
-
-    const userMessage: ChatMessage = {
-      id: crypto.randomUUID(),
-      role: "user",
-      content: text.trim(),
-      timestamp: new Date(),
-    };
-
-    const updatedMessages = [...messages, userMessage];
-    setMessages(updatedMessages);
-    setInput("");
+  const requestReply = async (conversation: ChatMessage[]) => {
+    if (activeRequest.current) return;
+    const controller = new AbortController();
+    activeRequest.current = controller;
+    followMessages.current = true;
+    setFailure(null);
+    setStreamedText("");
     setIsLoading(true);
 
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json", Accept: CHAT_STREAM_TYPE },
         body: JSON.stringify({
-          messages: updatedMessages.map((m) => ({
-            role: m.role,
-            content: m.content,
+          locale,
+          memory: memory.current,
+          messages: conversation.slice(-CHAT_RECENT_MESSAGES).map(({ role, content }) => ({
+            role,
+            content: content.slice(0, CHAT_MAX_MESSAGE_CHARS),
           })),
         }),
       });
 
-      const data = await res.json();
-
       if (!res.ok) {
-        throw new Error(
-          data.error ?? "Sorry, I couldn't process that. Please try again."
-        );
+        if (activeRequest.current === controller) setFailure(res.status === 429 ? "busy" : "error");
+        return;
       }
-
-      const assistantMessage: ChatMessage = {
+      if (!res.body) throw new Error("Empty chat stream");
+      let result: ChatReply | undefined;
+      let buffer = "";
+      let visible = "";
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (activeRequest.current !== controller) return;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line) continue;
+            const event = JSON.parse(line) as ChatStreamEvent;
+            if (event.type === "error") throw new Error("Chat reply interrupted");
+            if (event.type === "done") result = event.result;
+            if (event.type === "delta") visible += event.text;
+          }
+          setStreamedText(visible);
+        }
+      } finally {
+        await reader.cancel().catch(() => {});
+        reader.releaseLock();
+      }
+      if (!result) throw new Error("Incomplete chat stream");
+      if (activeRequest.current !== controller) return;
+      memory.current = result.memory;
+      const completed = result;
+      setMessages((prev) => [...prev, {
         id: crypto.randomUUID(),
         role: "assistant",
-        content:
-          data.reply ?? "Sorry, I couldn't process that. Please try again.",
-        timestamp: new Date(),
-      };
-
-      setMessages((prev) => [...prev, assistantMessage]);
-    } catch (error) {
-      const errorMessage: ChatMessage = {
-        id: crypto.randomUUID(),
-        role: "assistant",
-        content:
-          error instanceof Error
-            ? error.message
-            : "Oops! Something went wrong. Please try again in a moment.",
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, errorMessage]);
+        content: completed.reply,
+        result: completed,
+      }]);
+    } catch {
+      if (activeRequest.current === controller) setFailure("error");
     } finally {
-      setIsLoading(false);
+      if (activeRequest.current === controller) {
+        activeRequest.current = null;
+        setStreamedText("");
+        setIsLoading(false);
+      }
     }
   };
 
+  const sendMessage = (text: string) => {
+    if (!text.trim() || activeRequest.current) return;
+    const conversation: ChatMessage[] = [...messages, {
+      id: crypto.randomUUID(),
+      role: "user",
+      content: text.trim(),
+    }];
+    setHasInteracted(true);
+    setMessages(conversation);
+    setInput("");
+    void requestReply(conversation);
+  };
+
   const startNewChat = () => {
+    activeRequest.current?.abort();
+    activeRequest.current = null;
+    memory.current = "";
+    setStreamedText("");
+    setFailure(null);
     setMessages([]);
     setInput("");
     setIsLoading(false);
+  };
+
+  const openContactDraft = (draft: string) => {
+    queueContactDraft(draft);
+    setIsOpen(false);
+    if (window.location.pathname === "/" && window.location.hash === "#contact") {
+      document.getElementById("contact")?.scrollIntoView();
+    } else {
+      router.push("/#contact");
+    }
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -142,7 +210,7 @@ export function Chatbot() {
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       sendMessage(input);
     }
@@ -214,7 +282,7 @@ export function Chatbot() {
             <motion.button
               onClick={() => setIsOpen(true)}
               className="chatbot-trigger"
-              aria-label="Open assistant"
+              aria-label={t.chatbot.open[locale]}
               data-cursor-grow
               whileHover={{ y: -5, scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -251,7 +319,8 @@ export function Chatbot() {
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.35, ease: easeOut }}
             className="chatbot-window"
-            ref={chatContainerRef}
+            role="region"
+            aria-label={t.chatbot.assistantName[locale]}
           >
             {/* Header */}
             <div className="chatbot-header">
@@ -286,8 +355,8 @@ export function Chatbot() {
                     className="grid h-8 w-8 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/60 transition-all duration-300 hover:border-emerald-400/30 hover:bg-emerald-500/10 hover:text-emerald-300"
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.9 }}
-                    aria-label="Start new chat"
-                    title="New Chat"
+                    aria-label={t.chatbot.newChat[locale]}
+                    title={t.chatbot.newChat[locale]}
                   >
                     <Plus size={16} />
                   </motion.button>
@@ -298,7 +367,7 @@ export function Chatbot() {
                   className="chatbot-close"
                   whileHover={{ scale: 1.1, rotate: 90 }}
                   whileTap={{ scale: 0.9 }}
-                  aria-label="Close chat"
+                  aria-label={t.chatbot.close[locale]}
                 >
                   <X size={16} />
                 </motion.button>
@@ -306,7 +375,15 @@ export function Chatbot() {
             </div>
 
             {/* Messages area */}
-            <div className="chatbot-messages" data-lenis-prevent>
+            <div
+              className="chatbot-messages"
+              ref={messagesRef}
+              onScroll={() => {
+                const el = messagesRef.current;
+                if (el) followMessages.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+              }}
+              data-lenis-prevent
+            >
               {/* Welcome message */}
               {messages.length === 0 && (
                 <motion.div
@@ -327,7 +404,7 @@ export function Chatbot() {
 
                   {/* Suggested questions */}
                   <div className="mt-5 flex flex-wrap justify-center gap-2">
-                    {suggestedQuestions.map((q) => (
+                    {[t.chatbot.draftStart[locale], ...suggestedQuestions].map((q) => (
                       <motion.button
                         key={q}
                         whileHover={{ scale: 1.04, y: -1 }}
@@ -379,10 +456,52 @@ export function Chatbot() {
                         ? "chatbot-bubble-user"
                         : "chatbot-bubble-bot"
                     }`}
-                    dangerouslySetInnerHTML={{
-                      __html: formatMessage(msg.content),
-                    }}
-                  />
+                    dir="auto"
+                  >
+                    {msg.role === "user" ? (
+                      <div className="whitespace-pre-wrap">{msg.content}</div>
+                    ) : (
+                      <div dangerouslySetInnerHTML={{ __html: formatMessage(msg.content) }} />
+                    )}
+                    {msg.result && (msg.result.cards.length > 0 || msg.result.draft) && (
+                      <div className="chatbot-actions" dir={msg.result.language === "ar" ? "rtl" : "ltr"}>
+                        {msg.result.cards.map((card) => {
+                          const language = msg.result!.language;
+                          const Icon = cardIcons[card.kind];
+                          const external = card.href.startsWith("https://");
+                          return (
+                            <Link
+                              key={card.id}
+                              href={card.href}
+                              target={external ? "_blank" : undefined}
+                              rel={external ? "noreferrer" : undefined}
+                              onNavigate={() => setIsOpen(false)}
+                              className="chatbot-card"
+                            >
+                              <span className="chatbot-card-kind"><Icon size={13} aria-hidden />{t.chatbot.cardKind[card.kind][language]}</span>
+                              <span className="chatbot-card-title" dir="auto">{card.title}</span>
+                              <span className="chatbot-card-description" dir="auto">{card.description}</span>
+                              {card.detail && <span className="chatbot-card-detail" dir="auto">{card.detail}</span>}
+                              <span className="chatbot-card-link">
+                                {card.kind === "project" && external ? t.chatbot.previewProject[language] : t.chatbot.openCard[card.kind][language]}
+                                <ArrowUpRight size={13} aria-hidden />
+                              </span>
+                            </Link>
+                          );
+                        })}
+                        {msg.result.draft && (
+                          <button
+                            type="button"
+                            className="chatbot-action"
+                            onClick={() => openContactDraft(msg.result!.draft!)}
+                          >
+                            <FileText size={15} aria-hidden />
+                            {t.chatbot.reviewDraft[msg.result.language]}
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </motion.div>
               ))}
 
@@ -396,14 +515,31 @@ export function Chatbot() {
                   <div className="chatbot-msg-avatar chatbot-msg-avatar-bot">
                     <BotIcon size={12} />
                   </div>
-                  <div className="chatbot-bubble chatbot-bubble-bot">
-                    <div className="chatbot-typing">
-                      <span />
-                      <span />
-                      <span />
-                    </div>
+                  <div className="chatbot-bubble chatbot-bubble-bot" dir="auto">
+                    {streamedText ? (
+                      <div dangerouslySetInnerHTML={{ __html: formatMessage(streamedText) }} />
+                    ) : (
+                      <div className="chatbot-typing" role="status" aria-label={t.chatbot.replying[locale]}>
+                        <span />
+                        <span />
+                        <span />
+                      </div>
+                    )}
                   </div>
                 </motion.div>
+              )}
+
+              {failure && (
+                <div className="chatbot-msg-row chatbot-msg-bot">
+                  <div className="chatbot-msg-avatar chatbot-msg-avatar-bot"><BotIcon size={12} /></div>
+                  <div className="chatbot-bubble chatbot-bubble-bot">
+                    <p role="status">{t.chatbot.failure[failure][locale]}</p>
+                    <button type="button" className="chatbot-action mt-2" onClick={() => void requestReply(messages)}>
+                      <RotateCcw size={14} aria-hidden />
+                      {t.chatbot.retry[locale]}
+                    </button>
+                  </div>
+                </div>
               )}
 
               <div ref={messagesEndRef} />
@@ -418,6 +554,8 @@ export function Chatbot() {
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder={t.chatbot.inputPlaceholder[locale]}
+                  aria-label={t.chatbot.inputPlaceholder[locale]}
+                  maxLength={CHAT_MAX_MESSAGE_CHARS}
                   rows={1}
                   className="chatbot-input"
                   disabled={isLoading}
@@ -428,7 +566,7 @@ export function Chatbot() {
                   className="chatbot-send"
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.9 }}
-                  aria-label="Send message"
+                  aria-label={t.chatbot.send[locale]}
                 >
                   <Send size={14} />
                 </motion.button>

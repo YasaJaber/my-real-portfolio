@@ -1,12 +1,10 @@
 import type { NextRequest } from "next/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
+import { CHAT_MAX_MESSAGE_CHARS } from "@/lib/portfolio-chat";
 
 /** Generous allowance for normal back-and-forth with the assistant. */
 export const CHAT_REQUESTS_PER_MINUTE = 50;
-
-/** Per bubble — enough for long questions (Arabic/English). */
-export const CHAT_MAX_MESSAGE_CHARS = 6_000;
 
 /** Prevents oversized conversation payloads. */
 export const CHAT_MAX_MESSAGES = 40;
@@ -28,7 +26,7 @@ type RateLimitOutcome = {
 /** Result of applying rate limits — production refuses in-memory fallback unless explicitly opted in. */
 export type LimitChatRequestsResult =
   | { ok: true; outcome: RateLimitOutcome }
-  | { ok: false; reason: "redis_required" };
+  | { ok: false; reason: "redis_required" | "redis_unavailable" };
 
 function trimPair(
   url: string | undefined,
@@ -139,17 +137,26 @@ export async function limitChatRequests(
   const distributed = getDistributedRatelimiter();
 
   if (distributed) {
-    const res = await distributed.limit(key);
-    return {
-      ok: true,
-      outcome: {
-        success: res.success,
-        limit: res.limit,
-        remaining: res.remaining,
-        reset: res.reset,
-        usingUpstash: true,
-      },
-    };
+    try {
+      const res = await distributed.limit(key);
+      return {
+        ok: true,
+        outcome: {
+          success: res.success,
+          limit: res.limit,
+          remaining: res.remaining,
+          reset: res.reset,
+          usingUpstash: true,
+        },
+      };
+    } catch {
+      if (process.env.NODE_ENV === "production" && !allowInMemoryRateLimitInProduction()) {
+        console.error("[chat-rate-limit] Redis rate limiter unavailable.");
+        return { ok: false, reason: "redis_unavailable" };
+      }
+      console.warn("[chat-rate-limit] Redis unavailable. Using local rate limiting.");
+      return { ok: true, outcome: memorySlidingApprox(key) };
+    }
   }
 
   if (

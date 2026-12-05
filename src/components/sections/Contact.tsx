@@ -6,6 +6,7 @@ import { Send, MailCheck } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { Reveal, Stagger, RevealItem } from "@/components/visuals/Reveal";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { CONTACT_DRAFT_EVENT, takeContactDraft } from "@/lib/contact-draft";
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
 const CONTACT_SENT_STORAGE_KEY = "portfolio_contact_form_sent_v1";
@@ -30,14 +31,47 @@ export function Contact() {
   // Actual values are restored from localStorage after hydration in the useEffect below.
   const [hasSent, setHasSent] = useState(false);
   const [senderName, setSenderName] = useState("");
+  const [hasDraft, setHasDraft] = useState(false);
 
   // After hydration, restore contact form "sent" state from localStorage.
   useEffect(() => {
-    const sent = window.localStorage.getItem(CONTACT_SENT_STORAGE_KEY) === "true";
-    const name = window.localStorage.getItem(`${CONTACT_SENT_STORAGE_KEY}_name`) ?? "";
-    if (sent) setHasSent(true);
-    if (name) setSenderName(name);
+    let mounted = true;
+    queueMicrotask(() => {
+      if (!mounted) return;
+      try {
+        const sent = window.localStorage.getItem(CONTACT_SENT_STORAGE_KEY) === "true";
+        const name = window.localStorage.getItem(`${CONTACT_SENT_STORAGE_KEY}_name`) ?? "";
+        if (sent) setHasSent(true);
+        if (name) setSenderName(name);
+      } catch {
+        // The contact form also works when browser storage is unavailable.
+      }
+    });
+    return () => { mounted = false; };
   }, []);
+
+  useEffect(() => {
+    if (submitState.status === "loading") return;
+    const applyDraft = () => {
+      const draft = takeContactDraft();
+      if (!draft) return;
+      setFormState((current) => {
+        const existing = current.message.trim();
+        if (existing.includes(draft)) return current;
+        return { ...current, message: [existing, draft].filter(Boolean).join("\n\n") };
+      });
+      setSubmitState({ status: "idle", message: "" });
+      setHasDraft(true);
+      setHasSent(false);
+    };
+    let mounted = true;
+    queueMicrotask(() => { if (mounted) applyDraft(); });
+    window.addEventListener(CONTACT_DRAFT_EVENT, applyDraft);
+    return () => {
+      mounted = false;
+      window.removeEventListener(CONTACT_DRAFT_EVENT, applyDraft);
+    };
+  }, [submitState.status]);
 
   const handleChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -79,6 +113,7 @@ export function Contact() {
         }
         setSenderName(formState.name);
         setFormState({ name: "", email: "", message: "" });
+        setHasDraft(false);
         setSubmitState({ status: "idle", message: "" });
         setHasSent(true);
         return;
@@ -190,10 +225,17 @@ export function Contact() {
                   value={formState.message}
                   onChange={handleChange}
                   placeholder={t.contact.messagePlaceholder[locale]}
+                  aria-label={t.contact.messagePlaceholder[locale]}
+                  aria-describedby={hasDraft ? "contact-draft-note" : undefined}
                   required
                   rows={5}
                   className="resize-none rounded-lg border border-white/10 bg-black/20 px-4 py-3 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-white/25"
                 />
+                {hasDraft && (
+                  <p id="contact-draft-note" role="status" className="text-sm leading-relaxed text-purple-200">
+                    {t.chatbot.draftLoaded[locale]}
+                  </p>
+                )}
 
                 <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                   <button

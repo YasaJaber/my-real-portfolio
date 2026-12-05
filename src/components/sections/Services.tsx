@@ -97,6 +97,7 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
 
   return (
     <motion.div
+      id={`service-${service.key}`}
       ref={cardRef}
       initial={{ opacity: 0, y: 60, scale: 0.9 }}
       animate={isInView ? { 
@@ -121,7 +122,7 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
           ease: easeOut,
         },
       }}
-      className="group relative h-full"
+      className="group relative h-full scroll-mt-24"
     >
       {/* Glow effect on hover */}
       <div
