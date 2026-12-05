@@ -4,7 +4,7 @@ import { motion, useInView } from "framer-motion";
 import { Reveal, Stagger, RevealItem } from "@/components/visuals/Reveal";
 import {
   Code2,
-  Palette,
+  Server,
   ArrowUpRight,
   CheckCircle2,
 } from "lucide-react";
@@ -33,35 +33,35 @@ interface Service {
 
 const services: Service[] = [
   {
-    key: "frontend",
+    key: "fullstack",
     icon: Code2,
     color: "#06B6D4",
     gradient: "from-cyan-500/20 via-blue-500/20 to-purple-500/20",
     features: [
-      { text: "Responsive web design" },
-      { text: "React & Next.js development" },
-      { text: "TypeScript integration" },
-      { text: "Performance optimization" },
-      { text: "SEO-friendly architecture" },
-      { text: "Modern UI/UX implementation" },
+      { text: "React & Next.js front ends" },
+      { text: "Node.js & Express APIs" },
+      { text: "TypeScript across the stack" },
+      { text: "Authentication: JWT & OAuth 2.0" },
+      { text: "Role-based dashboards" },
+      { text: "Deployment on Vercel & Render" },
     ],
     ctaText: "Start a project",
     ctaLink: "#contact",
   },
   {
-    key: "design",
-    icon: Palette,
+    key: "backend",
+    icon: Server,
     color: "#F59E0B",
     gradient: "from-amber-500/20 via-orange-500/20 to-red-500/20",
     features: [
-      { text: "Brand identity & logos" },
-      { text: "Social media graphics" },
-      { text: "Marketing materials" },
-      { text: "UI/UX design" },
-      { text: "Print design" },
-      { text: "Motion graphics" },
+      { text: "REST API design & integration" },
+      { text: "MongoDB & Mongoose data models" },
+      { text: "PostgreSQL & Supabase with RLS" },
+      { text: "JWT, OAuth 2.0 & role-based access" },
+      { text: "File uploads & third-party integrations" },
+      { text: "Security & performance hardening" },
     ],
-    ctaText: "View portfolio",
+    ctaText: "Talk about your API",
     ctaLink: "#contact",
   },
   {
@@ -174,7 +174,7 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
           <h3 className="mb-3 font-display text-2xl font-semibold text-white sm:text-3xl">
             {localizedTitle}
           </h3>
-          <p className="text-sm leading-relaxed text-white/60 sm:text-base transition-colors duration-500 group-hover:text-white/80">
+          <p className="text-sm leading-relaxed text-white sm:text-[1rem]/6">
             {localizedDescription}
           </p>
         </div>
@@ -320,7 +320,7 @@ export function Services() {
           </h2>
         </Reveal>
         <Reveal direction="up" delay={0.14}>
-          <p className="mx-auto mt-4 max-w-2xl text-pretty text-base leading-relaxed text-white/55 md:text-lg">
+          <p className="mx-auto mt-4 max-w-2xl text-pretty text-base leading-relaxed text-white md:text-lg">
             {t.services.description[locale]}
           </p>
         </Reveal>

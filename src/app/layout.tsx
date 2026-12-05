@@ -39,7 +39,7 @@ const notoArabic = Noto_Sans_Arabic({
   weight: ["400", "500", "600", "700"],
 });
 
-const defaultTitle = `${siteConfig.name} | ${siteConfig.nameAr} — Front-End Developer & Graphic Designer`;
+const defaultTitle = `${siteConfig.name} | ${siteConfig.nameAr} — ${siteConfig.author.role}`;
 const defaultDescription = `${siteConfig.description} ${siteConfig.descriptionAr}`;
 
 export const metadata: Metadata = {

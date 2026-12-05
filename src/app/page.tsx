@@ -17,14 +17,14 @@ import {
 export const metadata: Metadata = {
   title: `${siteConfig.name} | ${siteConfig.nameAr}`,
   description:
-    "Yasa Jaber portfolio for front-end development, graphic design, React, Next.js, and WordPress services in Egypt and worldwide. بورتفوليو يسي جابر لمشاريع تطوير الواجهات الأمامية وتصميم المواقع.",
+    "Yasa Jaber's portfolio — full stack developer building web apps with React, Next.js, Node.js and MongoDB or PostgreSQL, plus custom WordPress. بورتفوليو يسي جابر: مطوّر Full Stack بيبني تطبيقات ويب بـ React وNext.js وNode.js وقواعد بيانات، ومواقع ووردبريس.",
   keywords: [
     ...siteKeywords,
     "Yasa Jaber portfolio",
     "يسي جابر بورتفوليو",
     "يسي جابر بورتفوليو",
-    "Front-End Developer Egypt",
-    "مطور واجهات أمامية مصر",
+    "Full Stack Developer Egypt",
+    "مطور Full Stack مصر",
   ],
   alternates: {
     canonical: siteConfig.url,
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${siteConfig.name} | ${siteConfig.nameAr}`,
     description:
-      "Portfolio of Yasa Jaber, front-end developer and graphic designer building fast, modern, SEO-friendly websites.",
+      "Portfolio of Yasa Jaber, full stack developer building complete web applications with React, Next.js and Node.js.",
     url: siteConfig.url,
     type: "profile",
     images: [
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${siteConfig.name} | ${siteConfig.nameAr}`,
     description:
-      "Front-end developer and graphic designer portfolio by Yasa Jaber.",
+      "Full stack developer portfolio by Yasa Jaber.",
     images: [siteConfig.ogImage],
   },
 };

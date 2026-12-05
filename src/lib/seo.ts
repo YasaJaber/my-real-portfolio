@@ -52,18 +52,20 @@ export function buildPersonJsonLd() {
     },
     sameAs: siteConfig.author.sameAs,
     knowsAbout: [
-      "Front-End Development",
-      "Graphic Design",
+      "Full Stack Development",
       "React",
       "Next.js",
       "TypeScript",
-      "GSAP",
+      "Node.js",
+      "Express",
+      "MongoDB",
+      "PostgreSQL",
+      "Supabase",
+      "REST APIs",
       "WordPress",
-      "UI Design",
-      "Motion Design",
-      "تطوير الواجهات الأمامية",
-      "تصميم الجرافيك",
-      "تصميم المواقع",
+      "تطوير Full Stack",
+      "تطوير الويب",
+      "برمجة المواقع",
     ],
   };
 }
@@ -137,7 +139,7 @@ export function buildBlogJsonLd(posts: PostMeta[]) {
     name: `Blog — ${siteConfig.name}`,
     alternateName: [`مدونة ${siteConfig.nameAr}`, `مدونة ${siteConfig.author.nameAr}`],
     description:
-      "Essays on front-end engineering, motion design, modern WordPress, and web development by Yasa Jaber.",
+      "Essays on full-stack web development, React, Next.js, Node.js and modern WordPress by Yasa Jaber.",
     url: `${siteConfig.url}/blog`,
     inLanguage: ["en", "ar"],
     publisher: {

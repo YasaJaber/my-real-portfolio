@@ -9,33 +9,33 @@ import {
   SiTypescript,
   SiReact,
   SiNextdotjs,
-  SiAngular,
   SiTailwindcss,
   SiBootstrap,
   SiSass,
   SiFramer,
   SiGreensock,
   SiRedux,
-  SiGraphql,
-  SiFigma,
   SiGit,
+  SiGithub,
+  SiVercel,
+  SiRender,
   SiWebpack,
-  SiGulp,
   SiWordpress,
   SiNodedotjs,
+  SiExpress,
+  SiJsonwebtokens,
+  SiMongoose,
+  SiMongodb,
+  SiPostgresql,
+  SiSupabase,
 } from "react-icons/si";
-import {
-  TbApi,
-  TbBrandAdobePhotoshop,
-  TbBrandAdobeIllustrator,
-  TbBrandAdobeIndesign,
-  TbBrandAdobeAfterEffect,
-} from "react-icons/tb";
-import { HiOutlineCube, HiOutlineViewGrid, HiOutlineLightningBolt } from "react-icons/hi";
+import { TbApi, TbKey } from "react-icons/tb";
+import { HiOutlineCube, HiOutlineViewGrid } from "react-icons/hi";
 import { BiNetworkChart } from "react-icons/bi";
 import { MdOutlineHub } from "react-icons/md";
 import type { IconType } from "react-icons";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { portfolioSkills, type PortfolioSkill, type PortfolioSkillGroup } from "@/data/skills";
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
 
@@ -47,7 +47,6 @@ const c = {
   ts: "#3178C6",
   react: "#61DAFB",
   next: "#ffffff",
-  angular: "#DD0031",
   tailwind: "#06B6D4",
   bootstrap: "#7952B3",
   sass: "#CC6699",
@@ -56,19 +55,21 @@ const c = {
   redux: "#764ABC",
   context: "#61DAFB",
   rest: "#6DB33F",
-  graphql: "#E10098",
-  figma: "#F24E1E",
-  ps: "#31A8FF",
-  ai: "#FF9A00",
-  id: "#FF3366",
-  ae: "#9999FF",
-  brand: "#F59E0B",
   git: "#F05032",
+  github: "#E6EDF3",
+  vercel: "#FFFFFF",
+  render: "#46E3B7",
   webpack: "#8DD6F9",
-  gulp: "#CF4647",
   wp: "#21759B",
   headless: "#8B5CF6",
   node: "#339933",
+  express: "#E5E7EB",
+  jwt: "#D63AFF",
+  oauth: "#F59E0B",
+  mongoose: "#EF5350",
+  mongo: "#47A248",
+  postgres: "#6595BE",
+  supabase: "#3ECF8E",
   oop: "#A78BFA",
   ds: "#06B6D4",
   algo: "#10B981",
@@ -80,81 +81,42 @@ interface SkillItem {
   color: string;
 }
 
-interface SkillGroup {
-  key: string;
-  label: string;
-  description: string;
-  items: SkillItem[];
-}
+const skillVisuals: Record<PortfolioSkill, Omit<SkillItem, "name">> = {
+  "HTML": { icon: SiHtml5, color: c.html },
+  "CSS": { icon: SiCss, color: c.css },
+  "JavaScript": { icon: SiJavascript, color: c.js },
+  "TypeScript": { icon: SiTypescript, color: c.ts },
+  "React.js": { icon: SiReact, color: c.react },
+  "Next.js": { icon: SiNextdotjs, color: c.next },
+  "Tailwind CSS": { icon: SiTailwindcss, color: c.tailwind },
+  "SASS/SCSS": { icon: SiSass, color: c.sass },
+  "Bootstrap": { icon: SiBootstrap, color: c.bootstrap },
+  "Redux": { icon: SiRedux, color: c.redux },
+  "Context API": { icon: SiReact, color: c.context },
+  "Framer Motion": { icon: SiFramer, color: c.framer },
+  "GSAP": { icon: SiGreensock, color: c.gsap },
+  "Node.js": { icon: SiNodedotjs, color: c.node },
+  "Express.js": { icon: SiExpress, color: c.express },
+  "REST APIs": { icon: TbApi, color: c.rest },
+  "JWT": { icon: SiJsonwebtokens, color: c.jwt },
+  "OAuth 2.0": { icon: TbKey, color: c.oauth },
+  "Mongoose": { icon: SiMongoose, color: c.mongoose },
+  "MongoDB": { icon: SiMongodb, color: c.mongo },
+  "PostgreSQL": { icon: SiPostgresql, color: c.postgres },
+  "Supabase": { icon: SiSupabase, color: c.supabase },
+  "Git": { icon: SiGit, color: c.git },
+  "GitHub": { icon: SiGithub, color: c.github },
+  "Vercel": { icon: SiVercel, color: c.vercel },
+  "Render": { icon: SiRender, color: c.render },
+  "WordPress": { icon: SiWordpress, color: c.wp },
+  "Headless CMS": { icon: MdOutlineHub, color: c.headless },
+  "Webpack": { icon: SiWebpack, color: c.webpack },
+  "OOP": { icon: HiOutlineCube, color: c.oop },
+  "Data Structures": { icon: HiOutlineViewGrid, color: c.ds },
+  "Algorithms": { icon: BiNetworkChart, color: c.algo },
+};
 
-const skillGroups: SkillGroup[] = [
-  {
-    key: "Front-End",
-    label: "Front-End",
-    description: "Building responsive, pixel-perfect interfaces",
-    items: [
-      { name: "HTML",         icon: SiHtml5,              color: c.html },
-      { name: "CSS",          icon: SiCss,                color: c.css },
-      { name: "JavaScript",   icon: SiJavascript,         color: c.js },
-      { name: "TypeScript",   icon: SiTypescript,          color: c.ts },
-      { name: "React.js",     icon: SiReact,              color: c.react },
-      { name: "Next.js",      icon: SiNextdotjs,          color: c.next },
-      { name: "Angular",      icon: SiAngular,            color: c.angular },
-      { name: "Tailwind CSS", icon: SiTailwindcss,        color: c.tailwind },
-      { name: "Bootstrap",    icon: SiBootstrap,          color: c.bootstrap },
-      { name: "SASS/SCSS",    icon: SiSass,               color: c.sass },
-      { name: "Framer Motion",icon: SiFramer,             color: c.framer },
-      { name: "GSAP",         icon: SiGreensock,          color: c.gsap },
-    ],
-  },
-  {
-    key: "State & APIs",
-    label: "State & APIs",
-    description: "Managing data flow and integrations",
-    items: [
-      { name: "Redux",       icon: SiRedux,   color: c.redux },
-      { name: "Context API", icon: SiReact,    color: c.context },
-      { name: "REST APIs",   icon: TbApi,      color: c.rest },
-      { name: "GraphQL",     icon: SiGraphql,  color: c.graphql },
-    ],
-  },
-  {
-    key: "Design",
-    label: "Design",
-    description: "Crafting visual identities and experiences",
-    items: [
-      { name: "Figma",             icon: SiFigma,                  color: c.figma },
-      { name: "Adobe Photoshop",   icon: TbBrandAdobePhotoshop,    color: c.ps },
-      { name: "Adobe Illustrator", icon: TbBrandAdobeIllustrator,  color: c.ai },
-      { name: "InDesign",          icon: TbBrandAdobeIndesign,     color: c.id },
-      { name: "After Effects",     icon: TbBrandAdobeAfterEffect,  color: c.ae },
-      { name: "Branding & Logos",  icon: HiOutlineLightningBolt,   color: c.brand },
-    ],
-  },
-  {
-    key: "Tools & CMS",
-    label: "Tools & CMS",
-    description: "Streamlining development workflows",
-    items: [
-      { name: "Git",          icon: SiGit,        color: c.git },
-      { name: "Webpack",      icon: SiWebpack,    color: c.webpack },
-      { name: "Gulp",         icon: SiGulp,       color: c.gulp },
-      { name: "WordPress",    icon: SiWordpress,   color: c.wp },
-      { name: "Headless CMS", icon: MdOutlineHub,  color: c.headless },
-      { name: "Node.js",      icon: SiNodedotjs,   color: c.node },
-    ],
-  },
-  {
-    key: "CS Fundamentals",
-    label: "CS Fundamentals",
-    description: "Core computer science knowledge",
-    items: [
-      { name: "OOP",             icon: HiOutlineCube,       color: c.oop },
-      { name: "Data Structures",  icon: HiOutlineViewGrid,   color: c.ds },
-      { name: "Algorithms",       icon: BiNetworkChart,       color: c.algo },
-    ],
-  },
-];
+const skillGroupKeys = Object.keys(portfolioSkills) as PortfolioSkillGroup[];
 
 /* ──── Skill card ──── */
 function SkillCard({ skill, index }: { skill: SkillItem; index: number }) {
@@ -298,16 +260,14 @@ export function Skills() {
 
       {/* Skill groups */}
       <Stagger className="space-y-12 sm:space-y-14" stagger={0.15} delay={0.1}>
-        {skillGroups.map((group, groupIdx) => {
-          const groupTranslation = t.skills.groups[group.key as keyof typeof t.skills.groups];
-          const localizedLabel = groupTranslation ? groupTranslation[locale].label : group.label;
-          const localizedDesc = groupTranslation ? groupTranslation[locale].description : group.description;
+        {skillGroupKeys.map((group, groupIdx) => {
+          const { label, description } = t.skills.groups[group][locale];
 
           return (
-            <RevealItem key={group.key}>
+            <RevealItem key={group}>
               <GroupHeader
-                label={localizedLabel}
-                description={localizedDesc}
+                label={label}
+                description={description}
                 index={groupIdx}
               />
 
@@ -323,8 +283,8 @@ export function Skills() {
                   },
                 }}
               >
-                {group.items.map((skill, i) => (
-                  <SkillCard key={skill.name} skill={skill} index={i} />
+                {portfolioSkills[group].map((name, i) => (
+                  <SkillCard key={name} skill={{ name, ...skillVisuals[name] }} index={i} />
                 ))}
               </motion.div>
             </RevealItem>

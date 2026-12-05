@@ -2,7 +2,7 @@
 
 # Yasa Jaber — Portfolio
 
-**A high-performance Single Page Application portfolio that bridges Front-End engineering and Graphic Design.**
+**A high-performance Single Page Application portfolio for a full-stack developer — React and Next.js on the front, Node.js and databases on the back.**
 
 Built around an animated Aurora Mesh Gradient, interactive typography, cinematic page transitions, and AI-powered chatbot.
 
@@ -165,7 +165,7 @@ Licensed under the **Apache License 2.0** — see [LICENSE](LICENSE) for details
 
 <div align="center">
 
-Crafted with care by **Yasa Jaber** — Front-End Developer & Graphic Designer from Sohag, Egypt 
+Crafted with care by **Yasa Jaber** — Full Stack Developer from Sohag, Egypt
 
 **[Visit yasajaber.me](https://yasajaber.me)**
 

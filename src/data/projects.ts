@@ -193,9 +193,9 @@ export const projects: Project[] = [
     year: 2026,
     cover: "/projects/real portfolio.png",
     summary:
-      "This very site — a high-performance SPA portfolio bridging front-end engineering and graphic design with cinematic transitions.",
+      "This very site — a full-stack portfolio with cinematic transitions.",
     summaryAr:
-      "الموقع ده نفسه — بورتفوليو SPA سريع بيجمع بين البرمجة والتصميم مع انتقالات سينمائية.",
+      "الموقع ده نفسه — بورتفوليو Full Stack مع انتقالات سينمائية.",
     description:
       "My current production portfolio: a high-performance Single Page Application built around an animated Aurora Mesh Gradient, interactive per-letter typography, and cinematic page transitions. Includes an MDX-powered blog with categories, dynamic Open Graph metadata, and reading-time. Designed with accessibility in mind — honors prefers-reduced-motion, fully keyboard-reachable.",
     descriptionAr:
@@ -280,9 +280,9 @@ export const projects: Project[] = [
     summaryAr:
       "أول بورتفوليو ليا، مبني يدوي من الصفر بـ HTML و CSS و JavaScript نقي — بدون أي فريموركات.",
     description:
-      "The first iteration of my personal portfolio, built as a deliberate challenge to push my fundamentals: every animation, transition, and interaction was written from scratch in vanilla HTML, CSS, and JavaScript — no frameworks, no libraries. Fully responsive across all devices and showcases my work as a graphic designer & front-end developer.",
+      "The first iteration of my personal portfolio, built as a deliberate challenge to push my fundamentals: every animation, transition, and interaction was written from scratch in vanilla HTML, CSS, and JavaScript — no frameworks, no libraries. Fully responsive across all devices and showcases my work as a web developer.",
     descriptionAr:
-      "أول نسخة من البورتفوليو بتاعي، اتبنى كتحدي عشان أقوي الأساسيات: كل أنيميشن، انتقال، وتفاعل اتكتب من الصفر بـ HTML و CSS و JavaScript نقي — بدون فريموركات، بدون مكتبات. متجاوب بالكامل على كل الأجهزة وبيعرض شغلي كمصمم جرافيك ومطور واجهات.",
+      "أول نسخة من البورتفوليو بتاعي، اتبنى كتحدي عشان أقوي الأساسيات: كل أنيميشن، انتقال، وتفاعل اتكتب من الصفر بـ HTML و CSS و JavaScript نقي — بدون فريموركات، بدون مكتبات. متجاوب بالكامل على كل الأجهزة وبيعرض شغلي كمطوّر ويب.",
     features: [
       "Fully responsive across all devices",
       "Custom CSS animations & scroll-driven effects",

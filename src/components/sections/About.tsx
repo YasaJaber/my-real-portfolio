@@ -8,9 +8,10 @@ import { createPortal } from "react-dom";
 import { Reveal } from "@/components/visuals/Reveal";
 import { CameraShutter } from "@/components/visuals/CameraShutter";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { siteConfig } from "@/config/site";
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
-const cvFileUrl = "/Yasa%20jaber%27s%20CV.pdf";
+const cvFileUrl = siteConfig.cvPath;
 
 export function About() {
   const [isImageHovered, setIsImageHovered] = useState(false);
@@ -95,18 +96,11 @@ export function About() {
             <p className="mt-6 text-pretty text-base leading-relaxed text-white/65 md:text-lg">
               {locale === "en" ? (
                 <>
-                  I&apos;m <span className="text-white font-medium">Yasa</span>, a
-                  skilled front-end developer and graphic designer from Sohag,
-                  studying at the Egyptian E-Learning University. I specialize in
-                  creating responsive and interactive user interfaces with a strong
-                  foundation in modern web technologies.
+                  I&apos;m <span className="text-white font-medium">Yasa</span>, a full stack developer from Sohag, Egypt, studying Information Technology at the Egyptian E-Learning University. I build complete web applications — from the interface to the database — with React, Next.js and TypeScript on the front end and Node.js, Express and MongoDB or PostgreSQL on the back.
                 </>
               ) : (
                 <>
-                  أنا <span className="text-white font-medium">يسي</span>، مطوّر
-                  واجهات أمامية ومصمّم جرافيك من سوهاج، بدرس في الجامعة المصرية
-                  للتعلّم الإلكتروني. متخصص في بناء واجهات تفاعلية ومتجاوبة بأساس
-                  قوي في تقنيات الويب الحديثة.
+                  أنا <span className="text-white font-medium">يسي</span>، مطوّر Full Stack من سوهاج، بدرس تكنولوجيا المعلومات في الجامعة المصرية للتعلّم الإلكتروني. ببني تطبيقات ويب كاملة — من الواجهة للداتابيز — بـ React وNext.js وTypeScript في الفرونت، وNode.js وExpress وMongoDB أو PostgreSQL في الباك.
                 </>
               )}
             </p>
@@ -116,16 +110,11 @@ export function About() {
             <p className="mt-4 text-pretty text-base leading-relaxed text-white/65 md:text-lg">
               {locale === "en" ? (
                 <>
-                  I have hands-on experience with React, Next.js, TypeScript,
-                  Tailwind CSS, and a variety of CSS preprocessors and state
-                  management solutions. My focus is on delivering visually
-                  appealing, high-performance, and user-friendly web solutions.
+                  Recent work includes Masar, a MERN e-learning platform with JWT auth, protected video delivery and auto-generated certificates; Tamkeen, a multi-tenant platform on Next.js and Supabase (PostgreSQL with Row Level Security); and a church management system used weekly by a real church, with role-based dashboards, attendance tracking and PDF/Excel reports.
                 </>
               ) : (
                 <>
-                  عندي خبرة عملية مع React و Next.js و TypeScript و Tailwind CSS
-                  وأدوات CSS preprocessors ومكتبات إدارة الحالة. تركيزي على تقديم
-                  حلول ويب جذابة بصريًا وعالية الأداء وسهلة الاستخدام.
+                  من أحدث شغلي: مسار، منصة تعليمية MERN فيها مصادقة JWT وفيديوهات محمية وشهادات أوتوماتيك؛ وتمكين، منصة متعددة المدرسين على Next.js وSupabase (PostgreSQL مع Row Level Security)؛ ونظام إدارة كنيسة مستخدم فعليًا كل أسبوع، فيه لوحات تحكم حسب الدور وحضور وتقارير PDF وExcel.
                 </>
               )}
             </p>
@@ -135,16 +124,11 @@ export function About() {
             <p className="mt-4 text-pretty text-base leading-relaxed text-white/65 md:text-lg">
               {locale === "en" ? (
                 <>
-                  Beyond development, I bring over three years of graphic design
-                  experience — branding, logos, social media content, and marketing
-                  materials — ensuring every project achieves aesthetic and
-                  functional harmony.
+                  I care about clean architecture, secure authentication (JWT, OAuth 2.0, role-based access) and interfaces that stay fast and accessible. I also build custom WordPress sites when a project calls for one.
                 </>
               ) : (
                 <>
-                  بجانب التطوير، عندي أكتر من تلات سنين خبرة في تصميم الجرافيك —
-                  هويات بصرية، شعارات، محتوى سوشيال ميديا، ومواد تسويقية — عشان
-                  كل مشروع يطلع متناسق بصريًا ووظيفيًا.
+                  بيهمني الكود المنظم، والمصادقة الآمنة (JWT وOAuth 2.0 وصلاحيات حسب الدور)، وواجهات سريعة وسهلة الوصول. وبرضو ببني مواقع ووردبريس مخصصة لما المشروع يحتاجها.
                 </>
               )}
             </p>
@@ -169,7 +153,7 @@ export function About() {
             <Reveal direction="up" delay={0.36}>
               <div className="mt-10 flex items-center gap-4 border-t border-white/10 pt-7 sm:gap-6">
                 <span className="font-display text-5xl font-semibold leading-none tracking-tight text-white sm:text-6xl md:text-7xl">
-                  3
+                  6
                 </span>
                 <span aria-hidden className="h-12 w-px bg-white/15" />
                 <div className="flex flex-col gap-2">
